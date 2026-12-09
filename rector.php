@@ -15,4 +15,5 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
     )
-    ->withComposerBased(symfony: true);
+    ->withComposerBased(symfony: true)
+    ->withCache('/tmp/rector_cache');
