@@ -1,0 +1,92 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  # =========================================================================
+  # 1. CI (Quality and Tests) on each push to dev/main and PR targeting dev/main
+  # =========================================================================
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_pgsql, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@v3
+
+      - name: Security audit (Composer)
+        run: composer audit
+
+      - name: Lint Symfony YAML & Container
+        run: |
+          bin/console lint:yaml config --parse-tags
+          bin/console lint:container
+
+      - name: Check code style with PHP-CS-Fixer
+        run: vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: Check code quality with Rector
+        run: vendor/bin/rector process --dry-run
+
+      - name: Static analysis with PHPStan
+        run: vendor/bin/phpstan analyse
+
+      - name: Check architecture rules with Deptrac
+        run: vendor/bin/deptrac analyse --no-progress
+
+      - name: Run PHPUnit tests
+        run: bin/phpunit
+        env:
+          APP_ENV: test
+
+  # =========================================================================
+  # 2. RELEASE PLEASE: Runs ONLY on push/merge to main
+  # =========================================================================
+  release-please:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # =========================================================================
+  # 3. CD (DEPLOYMENT): Runs ONLY if CI is green and you merge a Release PR
+  # =========================================================================
+  deploy:
+    needs: [release-please, quality-and-tests]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy application
+        run: echo "Deploying version ${{ needs.release-please.outputs.tag_name }} to DigitalOcean..."
