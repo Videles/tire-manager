@@ -95,6 +95,7 @@ jobs:
   # 2. RELEASE PLEASE: Runs ONLY on push/merge to main
   # =========================================================================
   release-please:
+    needs: [quality-and-tests]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
@@ -112,12 +113,75 @@ jobs:
   # 3. CD (DEPLOYMENT): Runs ONLY if CI is green and you merge a Release PR
   # =========================================================================
   deploy:
-    needs: [release-please, quality-and-tests]
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    needs: [quality-and-tests, release-please]
+    if: >-
+      ${{
+        always() &&
+        needs.quality-and-tests.result == 'success' &&
+        (
+          (
+            github.event_name == 'push' &&
+            needs.release-please.result == 'success' &&
+            needs.release-please.outputs.release_created == 'true'
+          ) ||
+          (
+            github.event_name == 'workflow_dispatch' &&
+            github.ref == 'refs/heads/main'
+          )
+        )
+      }}
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    concurrency:
+      group: tire-manager-digitalocean
+      cancel-in-progress: false
+
+    env:
+      TF_CLOUD_ORGANIZATION: ${{ vars.TF_CLOUD_ORGANIZATION }}
+      TF_API_TOKEN: ${{ secrets.TF_API_TOKEN }}
+      TF_WORKSPACE: tire-manager
+
+      DO_REGISTRY: ${{ vars.DO_REGISTRY }}
+      IMAGE_REPOSITORY: tire-manager
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Deploy application
-        run: echo "Deploying version ${{ needs.release-please.outputs.tag_name }} to DigitalOcean..."
+      - name: Login to DigitalOcean Container Registry
+        env:
+          DIGITALOCEAN_REGISTRY_TOKEN: ${{ secrets.DIGITALOCEAN_REGISTRY_TOKEN }}
+        run: |
+          echo "$DIGITALOCEAN_REGISTRY_TOKEN" | docker login registry.digitalocean.com \
+            --username token --password-stdin
+
+      - name: Build and push production image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --target frankenphp_prod \
+            --tag "registry.digitalocean.com/${DO_REGISTRY}/${IMAGE_REPOSITORY}:${GITHUB_SHA}" \
+            .
+
+          docker push \
+            "registry.digitalocean.com/${DO_REGISTRY}/${IMAGE_REPOSITORY}:${GITHUB_SHA}"
+
+      - name: Upload Terraform configuration
+        id: upload
+        uses: hashicorp/tfc-workflows-github/actions/upload-configuration@v1.3.2
+        with:
+          workspace: ${{ env.TF_WORKSPACE }}
+          directory: ./infra
+
+      - name: Create HCP Terraform run
+        id: terraform-run
+        uses: hashicorp/tfc-workflows-github/actions/create-run@v1.3.2
+        env:
+          TF_VAR_image_tag: '"${{ github.sha }}"'
+        with:
+          workspace: ${{ env.TF_WORKSPACE }}
+          configuration_version: ${{ steps.upload.outputs.configuration_version_id }}
+          message: "Deploy commit ${{ github.sha }}"

@@ -46,3 +46,13 @@ services:
     ports:
       - "8025:8025" # Webinterface (visit http://localhost:8025)
       - "1025:1025" # SMTP-server
+
+  terraform:
+    image: hashicorp/terraform:1.11.4
+    profiles: ["tools"]
+    working_dir: /infra
+    volumes:
+      - ./infra:/infra
+    env_file:
+      - path: ./infra/.env
+        required: false
