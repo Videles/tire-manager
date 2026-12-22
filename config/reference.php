@@ -159,7 +159,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     default_doctrine_dbal_provider?: scalar|Param|null, // Default: "database_connection"
  *     default_pdo_provider?: scalar|Param|null, // Default: null
  *     default_mongodb_provider?: scalar|Param|null, // Default: "mongodb://localhost/app"
- *     pools?: array<string, array{ // Default: []
+ *     pools?: array<array{ // Default: []
  *         adapters?: Param|string|list<scalar|Param|null>,
  *         tags?: scalar|Param|null, // Resolved at compile time // Default: null
  *         public?: bool|Param, // Resolved at compile time // Default: false
@@ -185,13 +185,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     disable_translation?: bool|Param, // Resolved at compile time // Default: false
  *     property_metadata_existence_check?: bool|Param, // When enabled, validateProperty() and validatePropertyValue() throw an exception if no metadata is found for the given property. // Resolved at compile time // Default: false
- *     auto_mapping?: array<string, array{ // Default: []
+ *     auto_mapping?: array<array{ // Default: []
  *         services?: list<scalar|Param|null>,
  *     }>,
  * }
  * @psalm-type TypeInfoConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     aliases?: array<string, scalar|Param|null>,
+ *     aliases?: array<scalar|Param|null>,
  * }
  * @psalm-type PropertyAccessConfig = bool|array{ // Property access configuration
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
@@ -234,7 +234,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             enabled?: scalar|Param|null, // Resolved at compile time // Default: null
  *             token_id?: scalar|Param|null, // Default: null
  *             field_name?: scalar|Param|null, // Default: "_token"
- *             field_attr?: array<string, scalar|Param|null>,
+ *             field_attr?: array<scalar|Param|null>,
  *         },
  *     },
  *     http_cache?: bool|array{ // HTTP cache configuration
@@ -265,7 +265,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     uri_signer?: array{ // URI signer configuration
  *         secret?: Param|string|list<scalar|Param|null>,
- *         expiration?: int|Param, // Default expiration of signed URIs, in seconds. // Default: null
+ *         expiration?: int|Param|null, // Default expiration of signed URIs, in seconds. // Default: null
  *     },
  *     profiler?: bool|array{ // Profiler configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
@@ -274,7 +274,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         only_exceptions?: bool|Param, // Default: false
  *         only_main_requests?: bool|Param, // Default: false
  *         excluded_paths?: Param|string|list<scalar|Param|null>,
- *         excluded_http_codes?: Param|int|string|list<Param|string|list<scalar|Param|null>>,
+ *         excluded_http_codes?: Param|int|string|array<Param|bool|string|list<scalar|Param|null>>,
  *         dsn?: scalar|Param|null, // Resolved at compile time // Default: "file:%kernel.cache_dir%/profiler"
  *         collect_serializer_data?: true|Param, // Deprecated: Setting the "framework.profiler.collect_serializer_data.collect_serializer_data" configuration option is deprecated. It will be removed in version 9.0. // Default: true
  *     },
@@ -324,7 +324,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     request?: bool|array{ // Request configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         formats?: array<string, Param|string|list<scalar|Param|null>>,
+ *         formats?: array<Param|string|list<scalar|Param|null>>,
  *         serializer?: scalar|Param|null, // Service id of the serializer that maps request payloads and query strings to controller arguments with #[MapRequestPayload] and #[MapQueryString], e.g. "serializer.api" for the named serializer "api". // Resolved at compile time // Default: null
  *     },
  *     response?: array{ // Response configuration
@@ -334,7 +334,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         log?: mixed, // Use the application logger instead of the PHP logger for logging PHP errors. // Resolved at compile time // Default: true
  *         throw?: bool|Param|null, // Throw PHP errors as \ErrorException instances. Enabled by default when debug is enabled. // Resolved at compile time // Default: null
  *     },
- *     exceptions?: array<string, array{ // Default: []
+ *     exceptions?: array<array{ // Default: []
  *         log_level?: scalar|Param|null, // The level of log message. Null to let Symfony decide. // Default: null
  *         status_code?: scalar|Param|null, // The status code of the response. Null or 0 to let Symfony decide. // Default: null
  *         log_channel?: scalar|Param|null, // The channel of log message. Null to let Symfony decide. // Resolved at compile time // Default: null
@@ -350,11 +350,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * @psalm-type DoctrineConfig = array{
  *     dbal?: array{
  *         default_connection?: scalar|Param|null,
- *         types?: array<string, Param|string|array{ // Default: []
+ *         types?: array<Param|string|array{ // Default: []
  *             class?: scalar|Param|null,
  *         }>,
- *         driver_schemes?: array<string, scalar|Param|null>,
- *         connections?: array<string, array{ // Default: []
+ *         driver_schemes?: array<scalar|Param|null>,
+ *         connections?: array<array{ // Default: []
  *             url?: scalar|Param|null, // A URL with connection information; any parameter value parsed from this string will override explicitly set parameters
  *             dbname?: scalar|Param|null,
  *             host?: scalar|Param|null, // Defaults to "localhost" at runtime.
@@ -395,12 +395,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             driver_class?: scalar|Param|null,
  *             wrapper_class?: scalar|Param|null,
  *             keep_replica?: bool|Param,
- *             options?: array<string, mixed>,
- *             mapping_types?: array<string, scalar|Param|null>,
- *             default_table_options?: array<string, scalar|Param|null>,
+ *             options?: array<mixed>,
+ *             mapping_types?: array<scalar|Param|null>,
+ *             default_table_options?: array<scalar|Param|null>,
  *             schema_manager_factory?: scalar|Param|null, // Default: "doctrine.dbal.default_schema_manager_factory"
  *             result_cache?: scalar|Param|null,
- *             replicas?: array<string, array{ // Default: []
+ *             replicas?: array<array{ // Default: []
  *                 url?: scalar|Param|null, // A URL with connection information; any parameter value parsed from this string will override explicitly set parameters
  *                 dbname?: scalar|Param|null,
  *                 host?: scalar|Param|null, // Defaults to "localhost" at runtime.
@@ -435,10 +435,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         }>,
  *     }|array{
  *         default_connection?: scalar|Param|null,
- *         types?: array<string, Param|string|array{ // Default: []
+ *         types?: array<Param|string|array{ // Default: []
  *             class?: scalar|Param|null,
  *         }>,
- *         driver_schemes?: array<string, scalar|Param|null>,
+ *         driver_schemes?: array<scalar|Param|null>,
  *         url?: scalar|Param|null, // A URL with connection information; any parameter value parsed from this string will override explicitly set parameters
  *         dbname?: scalar|Param|null,
  *         host?: scalar|Param|null, // Defaults to "localhost" at runtime.
@@ -479,12 +479,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         driver_class?: scalar|Param|null,
  *         wrapper_class?: scalar|Param|null,
  *         keep_replica?: bool|Param,
- *         options?: array<string, mixed>,
- *         mapping_types?: array<string, scalar|Param|null>,
- *         default_table_options?: array<string, scalar|Param|null>,
+ *         options?: array<mixed>,
+ *         mapping_types?: array<scalar|Param|null>,
+ *         default_table_options?: array<scalar|Param|null>,
  *         schema_manager_factory?: scalar|Param|null, // Default: "doctrine.dbal.default_schema_manager_factory"
  *         result_cache?: scalar|Param|null,
- *         replicas?: array<string, array{ // Default: []
+ *         replicas?: array<array{ // Default: []
  *             url?: scalar|Param|null, // A URL with connection information; any parameter value parsed from this string will override explicitly set parameters
  *             dbname?: scalar|Param|null,
  *             host?: scalar|Param|null, // Defaults to "localhost" at runtime.
@@ -524,7 +524,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             auto_mapping?: bool|Param, // Deprecated: The "doctrine.orm.controller_resolver.auto_mapping.auto_mapping" option is deprecated and will be removed in DoctrineBundle 4.0, as it only accepts `false` since 3.0. // Set to true to enable using route placeholders as lookup criteria when the primary key doesn't match the argument name // Default: false
  *             evict_cache?: bool|Param, // Set to true to fetch the entity from the database instead of using the cache, if any // Default: false
  *         },
- *         entity_managers?: array<string, array{ // Default: []
+ *         entity_managers?: array<array{ // Default: []
  *             query_cache_driver?: Param|string|array{
  *                 type?: scalar|Param|null, // Default: null
  *                 id?: scalar|Param|null,
@@ -541,8 +541,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 pool?: scalar|Param|null,
  *             },
  *             entity_listeners?: array{
- *                 entities?: array<string, array{ // Default: []
- *                     listeners?: array<string, array{ // Default: []
+ *                 entities?: array<array{ // Default: []
+ *                     listeners?: array<array{ // Default: []
  *                         events?: list<array{ // Default: []
  *                             type?: scalar|Param|null,
  *                             method?: scalar|Param|null, // Default: null
@@ -576,7 +576,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 region_lifetime?: scalar|Param|null, // Default: 3600
  *                 enabled?: bool|Param, // Default: true
  *                 factory?: scalar|Param|null,
- *                 regions?: array<string, array{ // Default: []
+ *                 regions?: array<array{ // Default: []
  *                     cache_driver?: Param|string|array{
  *                         type?: scalar|Param|null, // Default: null
  *                         id?: scalar|Param|null,
@@ -589,13 +589,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                     service?: scalar|Param|null,
  *                     name?: scalar|Param|null,
  *                 }>,
- *                 loggers?: array<string, array{ // Default: []
+ *                 loggers?: array<array{ // Default: []
  *                     name?: scalar|Param|null,
  *                     service?: scalar|Param|null,
  *                 }>,
  *             },
- *             hydrators?: array<string, scalar|Param|null>,
- *             mappings?: array<string, Param|bool|string|array{ // Default: []
+ *             hydrators?: array<scalar|Param|null>,
+ *             mappings?: array<Param|bool|string|array{ // Default: []
  *                 mapping?: scalar|Param|null, // Default: true
  *                 type?: scalar|Param|null,
  *                 dir?: scalar|Param|null,
@@ -604,19 +604,19 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 is_bundle?: bool|Param,
  *             }>,
  *             dql?: array{
- *                 string_functions?: array<string, scalar|Param|null>,
- *                 numeric_functions?: array<string, scalar|Param|null>,
- *                 datetime_functions?: array<string, scalar|Param|null>,
+ *                 string_functions?: array<scalar|Param|null>,
+ *                 numeric_functions?: array<scalar|Param|null>,
+ *                 datetime_functions?: array<scalar|Param|null>,
  *             },
- *             filters?: array<string, Param|string|array{ // Default: []
+ *             filters?: array<Param|string|array{ // Default: []
  *                 class?: scalar|Param|null,
  *                 enabled?: bool|Param, // Default: false
- *                 parameters?: array<string, mixed>,
+ *                 parameters?: array<mixed>,
  *                 ...<string, mixed>
  *             }>,
- *             identity_generation_preferences?: array<string, scalar|Param|null>,
+ *             identity_generation_preferences?: array<scalar|Param|null>,
  *         }>,
- *         resolve_target_entities?: array<string, scalar|Param|null>,
+ *         resolve_target_entities?: array<scalar|Param|null>,
  *     }|array{
  *         default_entity_manager?: scalar|Param|null,
  *         enable_native_lazy_objects?: bool|Param, // Deprecated: The "enable_native_lazy_objects" option is deprecated and will be removed in DoctrineBundle 4.0, as native lazy objects are now always enabled. // Default: true
@@ -625,7 +625,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             auto_mapping?: bool|Param, // Deprecated: The "doctrine.orm.controller_resolver.auto_mapping.auto_mapping" option is deprecated and will be removed in DoctrineBundle 4.0, as it only accepts `false` since 3.0. // Set to true to enable using route placeholders as lookup criteria when the primary key doesn't match the argument name // Default: false
  *             evict_cache?: bool|Param, // Set to true to fetch the entity from the database instead of using the cache, if any // Default: false
  *         },
- *         resolve_target_entities?: array<string, scalar|Param|null>,
+ *         resolve_target_entities?: array<scalar|Param|null>,
  *         query_cache_driver?: Param|string|array{
  *             type?: scalar|Param|null, // Default: null
  *             id?: scalar|Param|null,
@@ -642,8 +642,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             pool?: scalar|Param|null,
  *         },
  *         entity_listeners?: array{
- *             entities?: array<string, array{ // Default: []
- *                 listeners?: array<string, array{ // Default: []
+ *             entities?: array<array{ // Default: []
+ *                 listeners?: array<array{ // Default: []
  *                     events?: list<array{ // Default: []
  *                         type?: scalar|Param|null,
  *                         method?: scalar|Param|null, // Default: null
@@ -677,7 +677,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             region_lifetime?: scalar|Param|null, // Default: 3600
  *             enabled?: bool|Param, // Default: true
  *             factory?: scalar|Param|null,
- *             regions?: array<string, array{ // Default: []
+ *             regions?: array<array{ // Default: []
  *                 cache_driver?: Param|string|array{
  *                     type?: scalar|Param|null, // Default: null
  *                     id?: scalar|Param|null,
@@ -690,13 +690,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 service?: scalar|Param|null,
  *                 name?: scalar|Param|null,
  *             }>,
- *             loggers?: array<string, array{ // Default: []
+ *             loggers?: array<array{ // Default: []
  *                 name?: scalar|Param|null,
  *                 service?: scalar|Param|null,
  *             }>,
  *         },
- *         hydrators?: array<string, scalar|Param|null>,
- *         mappings?: array<string, Param|bool|string|array{ // Default: []
+ *         hydrators?: array<scalar|Param|null>,
+ *         mappings?: array<Param|bool|string|array{ // Default: []
  *             mapping?: scalar|Param|null, // Default: true
  *             type?: scalar|Param|null,
  *             dir?: scalar|Param|null,
@@ -705,24 +705,24 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             is_bundle?: bool|Param,
  *         }>,
  *         dql?: array{
- *             string_functions?: array<string, scalar|Param|null>,
- *             numeric_functions?: array<string, scalar|Param|null>,
- *             datetime_functions?: array<string, scalar|Param|null>,
+ *             string_functions?: array<scalar|Param|null>,
+ *             numeric_functions?: array<scalar|Param|null>,
+ *             datetime_functions?: array<scalar|Param|null>,
  *         },
- *         filters?: array<string, Param|string|array{ // Default: []
+ *         filters?: array<Param|string|array{ // Default: []
  *             class?: scalar|Param|null,
  *             enabled?: bool|Param, // Default: false
- *             parameters?: array<string, mixed>,
+ *             parameters?: array<mixed>,
  *             ...<string, mixed>
  *         }>,
- *         identity_generation_preferences?: array<string, scalar|Param|null>,
+ *         identity_generation_preferences?: array<scalar|Param|null>,
  *     },
  * }
  * @psalm-type DoctrineMigrationsConfig = array{
  *     enable_service_migrations?: bool|Param, // Whether to enable fetching migrations from the service container. // Default: false
- *     migrations_paths?: array<string, scalar|Param|null>,
- *     services?: array<string, scalar|Param|null>,
- *     factories?: array<string, scalar|Param|null>,
+ *     migrations_paths?: array<scalar|Param|null>,
+ *     services?: array<scalar|Param|null>,
+ *     factories?: array<scalar|Param|null>,
  *     storage?: array{ // Storage to use for migration status metadata.
  *         table_storage?: array{ // The default metadata storage, implemented as a table in the database.
  *             table_name?: scalar|Param|null, // Default: null
@@ -744,7 +744,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type TwigConfig = array{
  *     form_themes?: list<scalar|Param|null>,
- *     globals?: array<string, array{ // Default: []
+ *     globals?: array<array{ // Default: []
  *         id?: scalar|Param|null, // Resolved at compile time
  *         type?: scalar|Param|null, // Resolved at compile time
  *         value?: mixed,
@@ -760,7 +760,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     optimizations?: int|Param,
  *     default_path?: scalar|Param|null, // The default path used to load templates. // Resolved at compile time // Default: "%kernel.project_dir%/templates"
  *     file_name_pattern?: Param|string|list<scalar|Param|null>,
- *     paths?: array<string, mixed>,
+ *     paths?: array<mixed>,
  *     date?: array{ // The default format options used by the date filter.
  *         format?: scalar|Param|null, // Default: "F j, Y H:i"
  *         interval_format?: scalar|Param|null, // Default: "%d days"

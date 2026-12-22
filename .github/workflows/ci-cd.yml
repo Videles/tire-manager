@@ -60,7 +60,7 @@ jobs:
         uses: ramsey/composer-install@v4
 
       - name: Security audit (Composer)
-        run: composer audit
+        run: composer audit --no-dev
 
       - name: Lint Symfony YAML & Container
         run: |

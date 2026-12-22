@@ -7,11 +7,9 @@ Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a
 to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
 against a local or a remote model, with an optional network sandbox.
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
-
 ## Getting Started
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
+1. If not already done, [install Docker including Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
 2. Run `docker compose build --pull --no-cache` to build fresh images
 3. Run `docker compose up --wait` to set up and start a fresh Symfony project
 4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
@@ -20,8 +18,6 @@ against a local or a remote model, with an optional network sandbox.
 ## Features
 
 - Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
 - Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
 - [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
 - Automatic HTTPS (in dev and prod)
@@ -32,9 +28,39 @@ against a local or a remote model, with an optional network sandbox.
 - [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
 - [Dev Container](https://containers.dev/) support
 - [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
 
-**Enjoy!**
+## CI
+
+Run all checks:
+
+```bash
+php composer ci
+```
+
+Run individual checks:
+
+```bash
+# Dependency security
+php composer audit
+
+# Symfony configuration
+php bin/console lint:yaml config --parse-tags
+php bin/console lint:container
+
+# Code style and upgrade suggestions
+php vendor/bin/php-cs-fixer fix --dry-run --diff
+php vendor/bin/rector process --dry-run
+
+# Static analysis and architecture
+php vendor/bin/phpstan analyse
+php vendor/bin/deptrac analyse --no-progress
+
+# Tests
+php bin/phpunit
+```
+
+## CD
+
 
 ## Docs
 
@@ -53,8 +79,4 @@ against a local or a remote model, with an optional network sandbox.
 
 ## License
 
-Symfony Docker is available under the MIT License.
-
-## Credits
-
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
