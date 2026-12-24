@@ -3,3 +3,7 @@ when@dev:
     _errors:
         resource: '@FrameworkBundle/Resources/config/routing/errors.php'
         prefix: /_error
+    
+    app_test_tabler:
+        path: /test-tabler
+        template: test.html.twig
