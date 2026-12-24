@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Testpage - Blocktitle{% endblock %}
+{% block page_title %}Testpage - Pagetitle{% endblock %}
+
+{% block body %}
+    <div class="card">
+        <div class="card-body">
+            <h3 class="card-title">Tabler</h3>
+            <p class="text-secondary">
+                AssetMapper is loading tabler.io correctly if the icons and styles are visible.
+            </p>
+            <a href="#" class="btn btn-primary">
+                {{ ux_icon('tabler:check', {class: 'icon'}) }}
+                Button
+            </a>
+        </div>
+    </div>
+{% endblock %}

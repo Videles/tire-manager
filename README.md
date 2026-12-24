@@ -7,11 +7,9 @@ Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a
 to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
 against a local or a remote model, with an optional network sandbox.
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
-
 ## Getting Started
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
+1. If not already done, [install Docker including Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
 2. Run `docker compose build --pull --no-cache` to build fresh images
 3. Run `docker compose up --wait` to set up and start a fresh Symfony project
 4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
@@ -20,8 +18,6 @@ against a local or a remote model, with an optional network sandbox.
 ## Features
 
 - Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
 - Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
 - [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
 - Automatic HTTPS (in dev and prod)
@@ -32,9 +28,65 @@ against a local or a remote model, with an optional network sandbox.
 - [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
 - [Dev Container](https://containers.dev/) support
 - [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
 
-**Enjoy!**
+## CI
+
+Run all checks:
+
+```bash
+php composer ci
+```
+
+Run individual checks:
+
+```bash
+# Dependency security
+php composer audit
+
+# Symfony configuration
+php bin/console lint:yaml config --parse-tags
+php bin/console lint:container
+
+# Code style and upgrade suggestions
+php vendor/bin/php-cs-fixer fix --dry-run --diff
+php vendor/bin/rector process --dry-run
+
+# Static analysis and architecture
+php vendor/bin/phpstan analyse
+php vendor/bin/deptrac analyse --no-progress
+
+# Tests
+php bin/phpunit
+```
+
+## CD
+
+
+## Tabler.io
+
+This project uses [Tabler.io](https://tabler.io) (`@tabler/core`) for the UI, managed via Symfony AssetMapper alongside `symfony/ux-icons` for SVG icons.
+
+### Installation & Setup
+
+After cloning the repository, install the PHP dependencies and download the frontend assets into `assets/vendor/`:
+
+```bash
+composer install
+php bin/console importmap:install
+```
+
+*(To add or upgrade frontend packages later, use `php bin/console importmap:require <package>` or `importmap:update`).*
+
+### Verification (Dev Only)
+
+A temporary development route is configured under `when@dev` in `config/routes.yaml` to verify that Tabler CSS, JavaScript, and icons load properly:
+
+* **URL:** `https://localhost/test-tabler`
+* **Template:** `templates/test.html.twig`
+
+*(Note: Production assets are automatically compiled during the Docker image build via `php bin/console asset-map:compile`).*
+
+*(Note: In case of missing auto added icons. Manually download and store used SVG icons locally in `assets/icons/`, run `php bin/console ux:icons:lock`.)*
 
 ## Docs
 
@@ -53,8 +105,4 @@ against a local or a remote model, with an optional network sandbox.
 
 ## License
 
-Symfony Docker is available under the MIT License.
-
-## Credits
-
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
