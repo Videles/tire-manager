@@ -34,7 +34,7 @@ against a local or a remote model, with an optional network sandbox.
 Run all checks:
 
 ```bash
-php composer ci
+composer ci
 ```
 
 Run individual checks:
@@ -57,6 +57,10 @@ php vendor/bin/deptrac analyse --no-progress
 
 # Tests
 php bin/phpunit
+
+# Security scans
+trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 1 --skip-dirs vendor,var,assets/vendor .
+semgrep scan --config p/php --metrics off --error --strict .
 ```
 
 ## CD
