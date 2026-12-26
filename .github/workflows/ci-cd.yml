@@ -90,6 +90,28 @@ jobs:
         run: bin/phpunit
         env:
           APP_ENV: test
+      
+      - name: Security scan with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.77.0
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          skip-dirs: vendor,var,assets/vendor
+
+      # Setup Python and Semgrep for security scanning
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Semgrep
+        run: python -m pip install semgrep==1.190.0
+
+      - name: Security scan with Semgrep
+        run: semgrep scan --config p/php --metrics off --error --strict .
 
   # =========================================================================
   # 2. RELEASE PLEASE: Runs ONLY on push/merge to main

@@ -55,6 +55,18 @@ CMD [ "frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile" ]
 # Dev FrankenPHP image
 FROM frankenphp_base AS frankenphp_dev
 
+COPY --from=aquasec/trivy:0.77.0 /usr/local/bin/trivy /usr/local/bin/trivy
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-venv \
+    && python3 -m venv /opt/semgrep \
+    && /opt/semgrep/bin/pip install --no-cache-dir semgrep==1.190.0 \
+    && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV SEMGREP_LOG_FILE=/home/nonroot/.semgrep/semgrep.log \
+    SEMGREP_SETTINGS_FILE=/home/nonroot/.semgrep/settings.yml
+
 # Repeated until hadolint inherits the parent stage SHELL: https://github.com/hadolint/hadolint/pull/1258
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
